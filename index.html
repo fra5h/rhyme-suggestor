@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhyme Suggestor</title>
+    <style>
+        body { font-family: sans-serif; padding: 10px; background: #f7f7f7; }
+        h1 { text-align: center; }
+        input, button { padding: 10px; margin: 5px 0; width: 100%; font-size: 16px; }
+        .words { display: flex; flex-wrap: wrap; gap: 5px; }
+        .word { background: #fff; padding: 5px 10px; border-radius: 5px; cursor: pointer; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .sentence { margin-top: 20px; padding: 10px; background: #e0ffe0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Подбор рифм</h1>
+    <input type="text" id="inputWord" placeholder="Введите слово...">
+    <button onclick="findRhymes()">Найти рифмы</button>
+    <div class="words" id="suggestions"></div>
+    <div class="sentence" id="sentenceOutput"></div>
+
+    <script>
+        let sentence = [];
+
+        async function findRhymes() {
+            let word = document.getElementById("inputWord").value.trim();
+            if (!word) return;
+
+            // API для рифм
+            let apiUrl = `https://api.datamuse.com/words?rel_rhy=${word}&max=20`;
+            let response = await fetch(apiUrl);
+            let data = await response.json();
+
+            let suggestions = data.map(w => w.word);
+            if (suggestions.length === 0) {
+                suggestions = ["Нет рифм 😢"];
+            }
+
+            // Показ слов
+            let box = document.getElementById("suggestions");
+            box.innerHTML = "";
+            suggestions.forEach(s => {
+                let div = document.createElement("div");
+                div.className = "word";
+                div.textContent = s;
+                div.onclick = () => addToSentence(s);
+                box.appendChild(div);
+            });
+        }
+
+        function addToSentence(word) {
+            sentence.push(word);
+            document.getElementById("sentenceOutput").textContent = sentence.join(" ");
+        }
+    </script>
+</body>
+</html>
